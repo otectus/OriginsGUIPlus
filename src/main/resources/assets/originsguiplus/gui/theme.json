@@ -1,0 +1,227 @@
+{
+  "texture": "originsguiplus:textures/gui/theme/vanilla.png",
+  "texture_size": [
+    256,
+    256
+  ],
+  "sprites": {
+    "panel": {
+      "uv": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "border": 4
+    },
+    "slot": {
+      "uv": [
+        17,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "stage": {
+      "uv": [
+        26,
+        0,
+        16,
+        64
+      ],
+      "border": 1
+    },
+    "field": {
+      "uv": [
+        43,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "field_focused": {
+      "uv": [
+        52,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "card": {
+      "uv": [
+        61,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "divider": {
+      "uv": [
+        70,
+        0,
+        8,
+        2
+      ],
+      "border": 0,
+      "tile": true
+    },
+    "scroll_track": {
+      "uv": [
+        79,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "scroll_thumb": {
+      "uv": [
+        88,
+        0,
+        8,
+        16
+      ],
+      "border": 2
+    },
+    "scroll_thumb_hover": {
+      "uv": [
+        97,
+        0,
+        8,
+        16
+      ],
+      "border": 2
+    },
+    "tile": {
+      "uv": [
+        106,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "tile_hover": {
+      "uv": [
+        115,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "tile_selected": {
+      "uv": [
+        124,
+        0,
+        9,
+        9
+      ],
+      "border": 3
+    },
+    "badge": {
+      "uv": [
+        134,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "pedestal": {
+      "uv": [
+        143,
+        0,
+        48,
+        10
+      ],
+      "border": 0
+    },
+    "glyph_left": {
+      "uv": [
+        192,
+        0,
+        7,
+        9
+      ],
+      "border": 0
+    },
+    "glyph_right": {
+      "uv": [
+        200,
+        0,
+        7,
+        9
+      ],
+      "border": 0
+    },
+    "impact_pip_empty": {
+      "texture": "origins:textures/gui/choose_origin.png",
+      "uv": [
+        176,
+        16,
+        8,
+        8
+      ],
+      "border": 0
+    },
+    "impact_pip_low": {
+      "texture": "origins:textures/gui/choose_origin.png",
+      "uv": [
+        184,
+        16,
+        8,
+        8
+      ],
+      "border": 0
+    },
+    "impact_pip_medium": {
+      "texture": "origins:textures/gui/choose_origin.png",
+      "uv": [
+        192,
+        16,
+        8,
+        8
+      ],
+      "border": 0
+    },
+    "impact_pip_high": {
+      "texture": "origins:textures/gui/choose_origin.png",
+      "uv": [
+        200,
+        16,
+        8,
+        8
+      ],
+      "border": 0
+    }
+  },
+  "colors": {
+    "title": "#404040",
+    "text": "#404040",
+    "text_muted": "#6B6B6B",
+    "heading": "#2B2B2B",
+    "namespace": "#6B6B6B",
+    "power_title": "#2B2B2B",
+    "power_text": "#4A4A4A",
+    "empty_title": "#404040",
+    "empty_text": "#6B6B6B",
+    "counter": "#404040",
+    "random_pool": "#404040",
+    "random_mark": "#FFD84A",
+    "stage_text": "#E0E0E0",
+    "stage_hint": "#A0A0A0",
+    "badge_text": "#FFFFFF",
+    "badge_scale": "#AED4FF",
+    "badge_wings": "#B8F5DC",
+    "badge_ghost": "#D9CCFF",
+    "field_text": "#E0E0E0",
+    "field_hint": "#707070"
+  },
+  "text_shadow": false,
+  "stage_text_shadow": true
+}

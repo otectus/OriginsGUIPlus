@@ -1,0 +1,170 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '6.0.24'
+    id 'org.parchmentmc.librarian.forgegradle' version '1.2.0'
+    id 'org.spongepowered.mixin' version '0.7.38'
+}
+
+group = mod_group_id
+version = mod_version
+
+base {
+    archivesName = mod_id
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+// Dev-client-only verification hooks (see src/devclient); compiled for runClient, never packaged.
+sourceSets {
+    devclient {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+        if (project.hasProperty('devExtraResources')) {
+            resources.srcDir project.property('devExtraResources')
+        }
+    }
+}
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                    source sourceSets.devclient
+                }
+            }
+        }
+
+        client {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            // Opt-in visual capture: ./gradlew runClient -PdevCapture=<dir> [-PdevPack=<pack id>]
+            if (project.hasProperty('devCapture')) {
+                property 'originsguiplus.dev.capture', project.property('devCapture')
+                args '--width', '1920', '--height', '1080'
+            }
+            if (project.hasProperty('devPack')) {
+                property 'originsguiplus.dev.pack', project.property('devPack')
+            }
+            if (project.hasProperty('devFamily')) {
+                property 'originsguiplus.dev.family', project.property('devFamily')
+            }
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    if (project.hasProperty('devModsDir')) {
+        ivy {
+            url = uri(project.property('devModsDir'))
+            patternLayout { artifact '[artifact]-[revision](-[classifier]).[ext]' }
+            metadataSources { artifact() }
+            content { includeGroup 'devmods' }
+        }
+    }
+    ivy {
+        url = uri("${projectDir}/Dependencies")
+        patternLayout { artifact '[artifact]-[revision](-[classifier]).[ext]' }
+        metadataSources { artifact() }
+        content { includeGroup 'local.deps' }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    implementation fg.deobf('local.deps:origins-forge-1.20.1:1.10.0.9:all')
+    implementation fg.deobf('local.deps:apoli-forge-1.20.1:2.9.0.8')
+    implementation fg.deobf('local.deps:calio-forge-1.20.1:1.11.0.5')
+
+    runtimeOnly fg.deobf('local.deps:additionalentityattributes-forge:1.4.0.5+1.20.1')
+    runtimeOnly fg.deobf('maven.modrinth:caelus:3.2.0+1.20.1')
+
+    // Opt-in dev-client integration run against a modpack's jars: -PdevModsDir=<mods dir> [-PdevExtraResources=<dir>]
+    if (project.hasProperty('devModsDir')) {
+        runtimeOnly fg.deobf('devmods:minecraft-comes-alive:7.7.1-beta.6-1.20.1:universal')
+        runtimeOnly fg.deobf('devmods:townstead:0.8.1-1.20.1')
+        runtimeOnly fg.deobf('devmods:runic_races:1.7.3')
+        runtimeOnly fg.deobf('devmods:Pehkui:3.8.2+1.20.1:forge')
+    }
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+mixin {
+    add sourceSets.main, 'originsguiplus.refmap.json'
+    config 'originsguiplus.mixins.json'
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            forge_version          : forge_version,
+            forge_version_range    : forge_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+            origins_version_range  : origins_version_range
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                'MixinConfigs'            : 'originsguiplus.mixins.json'
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
+// Test-only packaged variant (-PwithDevCapture): adds the devclient capture hook (and any -PdevExtraResources)
+// to a separately classified jar for production-client checks. Never shipped or installed into a pack.
+if (project.hasProperty('withDevCapture')) {
+    tasks.named('jar', Jar).configure {
+        from sourceSets.devclient.output
+        archiveClassifier = 'devcapture'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnitPlatform()
+}
