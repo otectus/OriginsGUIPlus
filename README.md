@@ -81,6 +81,17 @@ The GUI is drawn from `assets/originsguiplus/gui/theme.json` plus its atlas (`te
 
 `tools/generate_gui_theme.py` paints the built-in vanilla atlas and the Stoneborn variant used by Runecraft RPG and writes the matching `theme.json`.
 
+## Documentation
+
+Full player and modpack guides live in [docs/README.md](docs/README.md):
+
+- [Getting Started](docs/GETTING_STARTED.md) — requirements, controls, keyboard shortcuts, and first 10 minutes
+- [Selection GUI & 3D Preview](docs/SELECTION_AND_PREVIEW.md) — three-zone layout, search & Impact filters, 3D preview controls, power cards, and dock
+- [Configuration](docs/CONFIGURATION.md) — `originsguiplus-client.toml` options, `previewRenderMode`, reload timing, and zero-commands note
+- [Compatibility](docs/COMPATIBILITY.md) — client-only server support, Origins flow preservation, and soft-compat visual integrations
+- [Pack Authors](docs/PACK_AUTHORS.md) — `theme.json` schema, `preview_roots.json` overrides, language overrides, `PreviewEquipment` API, and modpack notes
+- [FAQ & Troubleshooting](docs/FAQ.md) — common questions, renderer fallback messages, theme troubleshooting, and bug reports
+
 ## Requirements & Building
 
 - **Requires:** Minecraft `1.20.1`, Forge `47+`, **Origins (Forge)** `1.10+` (client-side only).
@@ -88,4 +99,4 @@ The GUI is drawn from `assets/originsguiplus/gui/theme.json` plus its atlas (`te
   ```bash
   ./gradlew test build
   ```
-  The reobfuscated output jar is written to `build/libs/originsguiplus-0.1.0.jar`.
+  The reobfuscated output jar is written to `build/libs/originsguiplus-0.1.4.jar`.

@@ -6,7 +6,6 @@ import io.github.edwinmindcraft.origins.api.origin.OriginLayer;
 import net.minecraft.core.Holder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
-import org.spongepowered.asm.mixin.gen.Invoker;
 
 import java.util.List;
 
@@ -23,7 +22,4 @@ public interface ChooseOriginScreenAccessor {
 
     @Accessor("originSelection")
     List<Holder<Origin>> originsguiplus$getOriginSelection();
-
-    @Invoker("openNextLayerScreen")
-    void originsguiplus$invokeOpenNextLayerScreen();
 }

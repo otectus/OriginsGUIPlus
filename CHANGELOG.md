@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.4] - 2026-12-23
+
+- **Multi-layer inherited 3D preview:** Choosing a later Origins layer (such as picking a class after selecting a race) now retains the appearance already chosen on other layers—including Townstead Roots, wings, scale, tint, overlays, and particles—with the previewed origin's own visuals layered on top.
+- **Preview equipment display & `PreviewEquipment` API:** Added the client-side `com.otectus.originsguiplus.api.PreviewEquipment` provider registry so companion mods can dress the 3D preview figure with origin-specific armor and held items. Layers whose origins provide preview equipment automatically enable the **Armor** preview toggle when opened (while `hideArmorInPreviewByDefault` continues to apply to other layers).
+- **Smooth between-layer confirmation handoff:** Replaced the blank vanilla `WaitForNextLayerScreen` transition with `OriginsPlusWaitForNextLayerScreen`, keeping the completed chooser rendered as a non-interactive backdrop while waiting for server confirmation and releasing preview resources cleanly once the handoff completes.
+- **Townstead ambient root particles:** Soft-compat preview rendering now displays Townstead's ambient root particles (`pheno:particle`) inside the 3D preview stage bounds and clears them on Random selection or screen close.
+- **Companion host & presentation APIs:**
+  - Added client-only `com.otectus.originsguiplus.client.api.ExternalSelectionHandoff` so an external character-creation host can claim non-Orb initial layer selection without suppressing standalone choosers, Orbs of Origin, or View Origin.
+  - Added client-only `com.otectus.originsguiplus.client.api.OriginPresentation` exposing read-only origin/power inspection (`inspect`) and an isolated `PreviewPlayer`-backed renderer (`IsolatedPreview`) with explicit cleanup for companion UIs.
+- **Mod menu logo & documentation:** Added `logo.png` to `META-INF/mods.toml` for the Forge Mods screen and added player/modpack guides under `docs/`.
+
 ## [0.1.0] - 2026-12-03 - First release
 
 - **Three-zone Origins selection GUI overhaul:**

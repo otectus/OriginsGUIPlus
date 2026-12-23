@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
+import java.util.Map;
 
 /**
  * Client-only stand-in for the local player, rendered by the preview stage and never added to a level.
@@ -61,19 +62,23 @@ public final class PreviewPlayer extends RemotePlayer {
 
     /**
      * Writes straight into this dummy's inventory lists (not {@code setItemSlot}) so no equip sounds,
-     * attribute updates or events fire.
+     * attribute updates or events fire. {@code shown} (from {@link com.otectus.originsguiplus.api.PreviewEquipment})
+     * replaces the real player's armour and fills the hands; its armour obeys {@code showArmor} too.
      */
-    public void setPreviewEquipment(boolean copyArmor, boolean forceElytra) {
+    public void setPreviewEquipment(boolean showArmor, boolean forceElytra, Map<EquipmentSlot, ItemStack> shown) {
         Inventory inv = getInventory();
+        boolean dressed = shown.keySet().stream().anyMatch(slot -> slot.getType() == EquipmentSlot.Type.ARMOR);
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD}) {
-            ItemStack stack = copyArmor ? sourcePlayer.getItemBySlot(slot).copy() : ItemStack.EMPTY;
+            ItemStack stack = !showArmor ? ItemStack.EMPTY
+                    : dressed ? shown.getOrDefault(slot, ItemStack.EMPTY)
+                    : sourcePlayer.getItemBySlot(slot).copy();
             inv.armor.set(slot.getIndex(), stack);
         }
         if (forceElytra && !inv.armor.get(EquipmentSlot.CHEST.getIndex()).is(net.minecraft.world.item.Items.ELYTRA)) {
             inv.armor.set(EquipmentSlot.CHEST.getIndex(), new ItemStack(net.minecraft.world.item.Items.ELYTRA));
         }
-        inv.items.set(inv.selected, ItemStack.EMPTY);
-        inv.offhand.set(0, ItemStack.EMPTY);
+        inv.items.set(inv.selected, shown.getOrDefault(EquipmentSlot.MAINHAND, ItemStack.EMPTY));
+        inv.offhand.set(0, shown.getOrDefault(EquipmentSlot.OFFHAND, ItemStack.EMPTY));
     }
 
     /** Pose the dummy for a GUI render: body yaw, plus head yaw/pitch relative to the body. */

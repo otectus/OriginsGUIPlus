@@ -7,7 +7,7 @@ import com.otectus.originsguiplus.client.preview.PlayerPreviewRenderer;
 import com.otectus.originsguiplus.client.theme.GuiTheme;
 import com.otectus.originsguiplus.client.theme.ThemeColor;
 import com.otectus.originsguiplus.config.OriginsGuiPlusConfig;
-import com.otectus.originsguiplus.mixin.ChooseOriginScreenAccessor;
+import com.otectus.originsguiplus.api.PreviewEquipment;
 import io.github.apace100.origins.origin.Impact;
 import io.github.apace100.origins.screen.ChooseOriginScreen;
 import io.github.edwinmindcraft.origins.api.OriginsAPI;
@@ -53,6 +53,7 @@ public class OriginsPlusChooseScreen extends ChooseOriginScreen {
 
     private final List<Holder<OriginLayer>> layerList;
     private final int currentLayerIndex;
+    private final boolean showDirtBackground;
     private final long openedNanos = System.nanoTime();
 
     private final PlayerPreviewRenderer previewRenderer = new PlayerPreviewRenderer();
@@ -70,6 +71,8 @@ public class OriginsPlusChooseScreen extends ChooseOriginScreen {
     @Nullable
     private Impact impactFilter = null;
     private boolean submitted;
+    /** The wait screen owns this screen's visual resources while showing it as the handoff backdrop. */
+    private boolean retainedForHandoff;
     /** Widgets this screen created; anything else in {@code children()} was added by another mod. */
     private final java.util.Set<GuiEventListener> ownWidgets = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     private int refreshTicks;
@@ -99,6 +102,7 @@ public class OriginsPlusChooseScreen extends ChooseOriginScreen {
         super(layerList, currentLayerIndex, showDirtBackground);
         this.layerList = layerList;
         this.currentLayerIndex = currentLayerIndex;
+        this.showDirtBackground = showDirtBackground;
     }
 
     @Override
@@ -115,9 +119,19 @@ public class OriginsPlusChooseScreen extends ChooseOriginScreen {
         }
 
         Holder<OriginLayer> activeLayer = layerList.get(currentLayerIndex);
+        // Keep the origins already chosen on other layers (the race, while picking a class) on the preview figure.
+        previewRenderer.setCurrentLayer(activeLayer.unwrapKey().or(() -> {
+            var reg = OriginsAPI.getLayersRegistry(null);
+            return reg != null && activeLayer.isBound() ? reg.getResourceKey(activeLayer.value()) : java.util.Optional.empty();
+        }).orElse(null));
         if (cache == null) {
             cache = OriginMetadataCache.buildForChooseLayer(activeLayer, mc.player);
             rebuildFilteredList(false);
+            // A layer whose origins come with gear (a class's starter kit) opens with armour shown: the gear is
+            // the point of that preview. hideArmorInPreviewByDefault still applies to every other layer.
+            if (cache.entries().stream().anyMatch(e -> !PreviewEquipment.forOrigin(e.originId()).isEmpty())) {
+                previewRenderer.setShowArmor(true);
+            }
         }
 
         boolean showSearchAndFilters = OriginsGuiPlusConfig.ENABLE_SEARCH_AND_FILTERS.get();
@@ -461,7 +475,24 @@ public class OriginsPlusChooseScreen extends ChooseOriginScreen {
         // Guards against a double submit (Enter + click in the same frame) before the next screen opens.
         submitted = true;
         updateControlStates();
-        ((ChooseOriginScreenAccessor) this).originsguiplus$invokeOpenNextLayerScreen();
+        openHandoffScreen();
+    }
+
+    /**
+     * Keeps the completed chooser visible while Origins waits for the authoritative confirmation packet. The
+     * wrapper remains a real {@link io.github.apace100.origins.screen.WaitForNextLayerScreen}, so Origins advances
+     * it normally and integration code can safely recognize the protocol state.
+     */
+    private void openHandoffScreen() {
+        Minecraft mc = Minecraft.getInstance();
+        OriginsPlusWaitForNextLayerScreen wait = new OriginsPlusWaitForNextLayerScreen(
+                layerList, currentLayerIndex, showDirtBackground, this);
+        retainedForHandoff = true;
+        mc.setScreen(wait);
+        // A ScreenEvent listener may cancel or replace the transition. Do not strand preview resources if it does.
+        if (mc.screen != wait) {
+            releaseAfterHandoff();
+        }
     }
 
     @Nullable
@@ -542,8 +573,18 @@ public class OriginsPlusChooseScreen extends ChooseOriginScreen {
 
     @Override
     public void removed() {
-        previewRenderer.close();
+        if (!retainedForHandoff) {
+            previewRenderer.close();
+        }
         super.removed();
+    }
+
+    /** Called exactly once when the wait wrapper stops presenting this chooser. */
+    void releaseAfterHandoff() {
+        if (retainedForHandoff) {
+            retainedForHandoff = false;
+            previewRenderer.close();
+        }
     }
 
     @Override

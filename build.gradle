@@ -100,10 +100,10 @@ dependencies {
 
     // Opt-in dev-client integration run against a modpack's jars: -PdevModsDir=<mods dir> [-PdevExtraResources=<dir>]
     if (project.hasProperty('devModsDir')) {
-        runtimeOnly fg.deobf('devmods:minecraft-comes-alive:7.7.1-beta.6-1.20.1:universal')
-        runtimeOnly fg.deobf('devmods:townstead:0.8.1-1.20.1')
-        runtimeOnly fg.deobf('devmods:runic_races:1.7.3')
-        runtimeOnly fg.deobf('devmods:Pehkui:3.8.2+1.20.1:forge')
+        runtimeOnly fg.deobf("devmods:minecraft-comes-alive:${dev_mca_version}:universal")
+        runtimeOnly fg.deobf("devmods:townstead:${dev_townstead_version}")
+        runtimeOnly fg.deobf("devmods:runic_races:${dev_runic_races_version}")
+        runtimeOnly fg.deobf("devmods:Pehkui:${dev_pehkui_version}:forge")
     }
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'

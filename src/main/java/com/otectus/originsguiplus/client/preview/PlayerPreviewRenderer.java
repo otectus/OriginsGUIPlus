@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.otectus.originsguiplus.OriginsGuiPlusMod;
+import com.otectus.originsguiplus.api.PreviewEquipment;
 import com.otectus.originsguiplus.client.compat.SoftCompatVisuals;
 import com.otectus.originsguiplus.client.compat.TownsteadCompat;
 import com.otectus.originsguiplus.client.data.OriginEntry;
@@ -30,7 +31,9 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import io.github.edwinmindcraft.origins.api.origin.OriginLayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -86,6 +89,9 @@ public final class PlayerPreviewRenderer {
     @Nullable
     private PreviewPlayer previewPlayer;
     @Nullable
+    private ResourceKey<OriginLayer> currentLayer;
+    private InheritedLook inherited = InheritedLook.NONE;
+    @Nullable
     private ClientLevel cachedLevel;
     @Nullable
     private PlayerModel<AbstractClientPlayer> wideModel;
@@ -119,6 +125,19 @@ public final class PlayerPreviewRenderer {
         return showArmor;
     }
 
+    /**
+     * The layer being chosen on this screen. Origins already chosen on other layers (the race, while picking a
+     * class) then stay on the figure under the previewed origin. Null shows each origin on its own.
+     */
+    public void setCurrentLayer(@Nullable ResourceKey<OriginLayer> layer) {
+        this.currentLayer = layer;
+        this.inherited = InheritedLook.NONE;
+    }
+
+    public void setShowArmor(boolean show) {
+        showArmor = show;
+    }
+
     public void toggleShowArmor() {
         showArmor = !showArmor;
     }
@@ -131,6 +150,7 @@ public final class PlayerPreviewRenderer {
     /** Release per-entity third-party state staged for the preview (call when the screen closes). */
     public void close() {
         TownsteadCompat.clearPreview(PreviewPlayer.SYNTHETIC_ENTITY_ID);
+        TownsteadCompat.clearPreviewParticles();
         previewPlayer = null;
         cachedLevel = null;
     }
@@ -196,21 +216,29 @@ public final class PlayerPreviewRenderer {
         }
 
         ensureModels(mc);
-        VisualPreviewProfile profile = entry.visualProfile();
+        inherited = InheritedLook.resolve(mc.player, currentLayer, inherited);
+        VisualPreviewProfile profile = entry.random() ? entry.visualProfile() : inherited.merge(entry.visualProfile());
         float targetScale = entry.random() ? 1.0F : profile.entityScale();
         smoothScale += (targetScale - smoothScale) * Math.min(1.0F, deltaSec * 12.0F);
 
         g.enableScissor(stageX + 1, stageY + 1, stageX + stageW - 1, stageY + stageH - 1);
         try {
-            renderFigure(g, mc, stageX, stageY, stageW, stageH, floorY, mouseX, mouseY, seconds, entry, profile);
+            boolean entityRendered = renderFigure(g, mc, stageX, stageY, stageW, stageH, floorY, mouseX, mouseY, seconds, entry, profile);
             if (!entry.random()) {
                 // The figure's depth is already cleared, so motes drift in front of it.
                 g.pose().pushPose();
                 g.pose().translate(0.0F, 0.0F, OVERLAY_Z);
                 particleSystem.updateAndRender(g, stageX, stageY, stageW, stageH, floorY, deltaSec, profile);
                 g.pose().popPose();
+                if (entityRendered && previewPlayer != null) {
+                    // Flush queued GUI quads before PreviewParticles swaps projection matrix and viewport.
+                    g.flush();
+                    TownsteadCompat.renderPreviewParticles(g, previewPlayer, previewPlayer,
+                            stageX + 1, stageY + 1, stageX + stageW - 1, stageY + stageH - 1);
+                }
             } else {
                 particleSystem.reset();
+                TownsteadCompat.clearPreviewParticles();
             }
         } finally {
             g.disableScissor();
@@ -243,7 +271,7 @@ public final class PlayerPreviewRenderer {
         };
     }
 
-    private void renderFigure(
+    private boolean renderFigure(
             GuiGraphics g,
             Minecraft mc,
             int stageX,
@@ -301,6 +329,7 @@ public final class PlayerPreviewRenderer {
                 renderGlowAura(pose, buffers, dummy, profile, anchorX, anchorY, pxPerBlock);
             }
             buffers.endBatch();
+            return entityRendered;
         } finally {
             buffers.endBatch();
             // The figure sits at whatever depth its size needs; drop that depth so nothing drawn later
@@ -346,8 +375,9 @@ public final class PlayerPreviewRenderer {
     ) {
         EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
         boolean armor = showArmor && (!profile.invisible() || profile.invisibilityRendersArmor());
-        dummy.setPreviewEquipment(armor, profile.renderElytra());
-        TownsteadCompat.preparePreview(dummy.getId(), mc.player.getId(), SoftCompatVisuals.resolvePreviewRoot(entry.originId()));
+        dummy.setPreviewEquipment(armor, profile.renderElytra(), PreviewEquipment.forOrigin(entry.originId()));
+        String root = SoftCompatVisuals.resolvePreviewRoot(entry.originId());
+        TownsteadCompat.preparePreview(dummy.getId(), mc.player.getId(), root != null ? root : inherited.root());
         // yBodyRot 180 faces the camera in the inventory transform; the drag angle turns it from there.
         dummy.applyPreviewRotation(180.0F + yawDegrees, Mth.clamp(headYaw, -35.0F, 35.0F), Mth.clamp(headPitch, -25.0F, 25.0F));
 

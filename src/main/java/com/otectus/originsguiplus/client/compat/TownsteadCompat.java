@@ -1,7 +1,10 @@
 package com.otectus.originsguiplus.client.compat;
 
 import com.otectus.originsguiplus.OriginsGuiPlusMod;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.fml.ModList;
 
 import javax.annotation.Nullable;
@@ -36,6 +39,10 @@ public final class TownsteadCompat {
     private static Method catalogOrigins;
     @Nullable
     private static Method catalogEntryId;
+    @Nullable
+    private static Method previewParticlesRender;
+    @Nullable
+    private static Method previewParticlesClear;
 
     @Nullable
     private static String lastAppliedKey;
@@ -65,6 +72,14 @@ public final class TownsteadCompat {
             Class<?> catalog = Class.forName("com.aetherianartificer.townstead.client.root.RootCatalogClient");
             catalogOrigins = catalog.getMethod("origins");
             available = true;
+            try {
+                Class<?> pp = Class.forName("com.aetherianartificer.townstead.client.root.PreviewParticles");
+                previewParticlesRender = pp.getMethod("render", GuiGraphics.class, Entity.class, LivingEntity.class, int.class, int.class, int.class, int.class);
+                previewParticlesClear = pp.getMethod("clear");
+            } catch (Throwable ignored) {
+                previewParticlesRender = null;
+                previewParticlesClear = null;
+            }
         } catch (Throwable t) {
             available = false;
             warnOnce("Townstead Roots preview compat disabled (API mismatch)", t);
@@ -153,6 +168,33 @@ public final class TownsteadCompat {
             storeRemove.invoke(null, previewId);
         } catch (Throwable t) {
             warnOnce("Failed to clear Townstead preview state", t);
+        }
+    }
+
+    /** Renders Townstead's ambient root particles ({@code pheno:particle}) inside the given GUI stage bounds. */
+    public static void renderPreviewParticles(GuiGraphics g, Entity rootEntity, LivingEntity subject,
+                                              int x0, int y0, int x1, int y1) {
+        if (!isAvailable() || previewParticlesRender == null) {
+            return;
+        }
+        try {
+            previewParticlesRender.invoke(null, g, rootEntity, subject, x0, y0, x1, y1);
+        } catch (Throwable t) {
+            previewParticlesRender = null;
+            warnOnce("Failed to render Townstead preview particles", t);
+        }
+    }
+
+    /** Clears Townstead's live GUI preview particles (call when closing the screen or showing Random). */
+    public static void clearPreviewParticles() {
+        if (!isAvailable() || previewParticlesClear == null) {
+            return;
+        }
+        try {
+            previewParticlesClear.invoke(null);
+        } catch (Throwable t) {
+            previewParticlesClear = null;
+            warnOnce("Failed to clear Townstead preview particles", t);
         }
     }
 

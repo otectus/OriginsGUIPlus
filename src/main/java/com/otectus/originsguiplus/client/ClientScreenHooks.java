@@ -1,6 +1,7 @@
 package com.otectus.originsguiplus.client;
 
 import com.otectus.originsguiplus.OriginsGuiPlusMod;
+import com.otectus.originsguiplus.client.api.ExternalSelectionHandoff;
 import com.otectus.originsguiplus.client.compat.PreviewRootMappings;
 import com.otectus.originsguiplus.client.preview.PreviewPlayer;
 import com.otectus.originsguiplus.client.screen.OriginsPlusChooseScreen;
@@ -76,6 +77,9 @@ public final class ClientScreenHooks {
             if (layerList == null || currentLayerIndex < 0 || currentLayerIndex >= layerList.size()) {
                 OriginsGuiPlusMod.LOGGER.warn("Skipping custom ChooseOriginScreen replacement due to invalid layer state: index={}, size={}",
                         currentLayerIndex, layerList == null ? -1 : layerList.size());
+                return;
+            }
+            if (ExternalSelectionHandoff.isExternallyHosted(layerList)) {
                 return;
             }
             boolean showDirtBackground = ((OriginDisplayScreenAccessor) newScreen).originsguiplus$getShowDirtBackground();

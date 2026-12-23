@@ -1,0 +1,68 @@
+{
+  "project_slug": "origins-gui-plus",
+  "project_title": "Origins GUI+",
+  "mod_id": "originsguiplus",
+  "publish_to_site": true,
+  "versions": [
+    "1.20.1"
+  ],
+  "loaders": [
+    "Forge"
+  ],
+  "guides": [
+    {
+      "file": "GETTING_STARTED.md",
+      "slug": "origins-gui-plus-getting-started",
+      "title": "Origins GUI+: Getting Started",
+      "nav_title": "Getting Started",
+      "section": "players",
+      "order": 1,
+      "summary": "Install Origins GUI+ on Forge 1.20.1, review required and optional mods, learn keyboard shortcuts, and preview your first origins."
+    },
+    {
+      "file": "SELECTION_AND_PREVIEW.md",
+      "slug": "origins-gui-plus-selection-and-preview",
+      "title": "Origins GUI+: Selection GUI & 3D Preview",
+      "nav_title": "Selection GUI & 3D Preview",
+      "section": "players",
+      "order": 2,
+      "summary": "Explore the three-zone selection screen, search and Impact filters, interactive 3D player preview, power cards, and bottom icon dock."
+    },
+    {
+      "file": "CONFIGURATION.md",
+      "slug": "origins-gui-plus-configuration",
+      "title": "Origins GUI+: Configuration",
+      "nav_title": "Configuration",
+      "section": "pack-makers",
+      "order": 3,
+      "summary": "Complete reference for originsguiplus-client.toml options, previewRenderMode settings, reload timing, and confirmation of zero commands."
+    },
+    {
+      "file": "COMPATIBILITY.md",
+      "slug": "origins-gui-plus-compatibility",
+      "title": "Origins GUI+: Compatibility",
+      "nav_title": "Compatibility",
+      "section": "pack-makers",
+      "order": 4,
+      "summary": "Client-only server behavior, Origins flow preservation, and soft-compat previews for Runic Races, Townstead Roots, MCA, Pehkui, and Apugli."
+    },
+    {
+      "file": "PACK_AUTHORS.md",
+      "slug": "origins-gui-plus-pack-authors",
+      "title": "Origins GUI+: Pack Authors",
+      "nav_title": "Pack Authors",
+      "section": "pack-makers",
+      "order": 5,
+      "summary": "Resource-pack theme.json schema, Townstead preview_roots.json overrides, lang customization, PreviewEquipment API, and modpack notes."
+    },
+    {
+      "file": "FAQ.md",
+      "slug": "origins-gui-plus-faq",
+      "title": "Origins GUI+: FAQ & Troubleshooting",
+      "nav_title": "FAQ & Troubleshooting",
+      "section": "players",
+      "order": 6,
+      "summary": "Troubleshooting mandatory selection locks, View Origin mode, armor visibility, renderer fallback logs, custom themes, and bug reports."
+    }
+  ]
+}
