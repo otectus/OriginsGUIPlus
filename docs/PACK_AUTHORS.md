@@ -38,7 +38,7 @@ Every panel, well, card, dock tile, scrollbar, text field, badge plate, pedestal
 | `uv` | `[u, v, width, height]` | Required (unless `"remove": true`). Must have `width > 0` and `height > 0`. |
 | `border` | Integer or `[left, top, right, bottom]` | Nine-slice border inset in pixels (default `0`). Must satisfy `left + right <= width` and `top + bottom <= height`. |
 | `tile` | Boolean | Default `false`. When `true`, center/edge slices repeat instead of stretching (ideal for `divider`). |
-| `texture` | `ResourceLocation` string | Optional per-sprite atlas override. Note: if a sprite overrides `texture` without setting `texture_size`, its `texture_size` defaults to `[256, 256]`. |
+| `texture` | `ResourceLocation` string | Optional per-sprite atlas override. Note: if a sprite overrides `texture` without setting `texture_size`, its `texture_size` defaults to `[256, 256]`. If neither the sprite nor its enclosing `theme.json` layer specifies `texture`, that theme layer is skipped as malformed. |
 | `texture_size` | `[width, height]` | Optional per-sprite texture dimensions. |
 | `remove` | Boolean | Set `{"remove": true}` to remove an inherited sprite (useful for clearing optional sprites like `background`). |
 
@@ -159,7 +159,7 @@ When **Townstead Roots** is installed, Origins GUI+ automatically matches an ori
 
 `assets/<any_namespace>/originsguiplus/preview_roots.json`
 
-Higher-priority resource packs win per origin ID. Setting an origin's value to `null` (or `""`) tells the preview to keep the player's own current look instead of staging a Root.
+Higher-priority resource packs win per origin ID. Setting an origin's value to `null` (or `""`) disables automatic path-matching for that origin: on a later layer (such as a class layer), the preview preserves your already-chosen race layer's inherited Root (`InheritedLook`), or falls back to the player's own live Townstead look if no other chosen layer maps to a Root.
 
 ### Copy-pasteable `preview_roots.json` example
 
@@ -233,11 +233,11 @@ Override any screen label, button text, tooltip, or badge string via `assets/ori
 Add-on mods that introduce class origins or starter kits can dress the 3D preview using `com.otectus.originsguiplus.api.PreviewEquipment` during `FMLClientSetupEvent`:
 
 - Register a `PreviewEquipment.Provider` via `PreviewEquipment.register(originId -> ...)`.
-- Return a `Map<EquipmentSlot, ItemStack>` (or `null` / empty map when your provider does not handle that origin). Providers are queried in registration order and the first non-empty map wins.
+- Return a `Map<EquipmentSlot, ItemStack>` (or `null` / empty map when your provider does not handle that origin). Providers are queried in registration order and the first non-empty map wins. Returned `ItemStack` instances are not copied, and runtime exceptions from a provider are caught and logged (`[OriginsGUI+] A preview equipment provider failed for ...`) without crashing the screen.
 - **Behavior:**
   - `PreviewEquipment` dressing applies on the `ENTITY` render path (`MODEL` fallback renders the real player's worn gear instead).
   - `MAINHAND` and `OFFHAND` items always display on the preview figure.
-  - Armor slots (`HEAD`, `CHEST`, `LEGS`, `FEET`) replace the player's own worn armor and obey the **Armor: On / Off** toggle.
+  - When a returned map includes any armor slot (`HEAD`, `CHEST`, `LEGS`, `FEET`), those slots replace the player's own worn armor (leaving unspecified armor slots empty) and obey the **Armor: On / Off** toggle. If a map provides only hand items (`MAINHAND`/`OFFHAND`), the player's own worn armor continues to obey the **Armor** toggle.
   - Any selection layer containing at least one origin with a non-empty `PreviewEquipment` map automatically initializes with **Armor: On** so starter gear is immediately visible.
 
 ---

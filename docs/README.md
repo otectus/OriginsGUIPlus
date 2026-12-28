@@ -1,6 +1,6 @@
 # Origins GUI+ documentation
 
-**Origins GUI+** is a purely client-side overhaul of the **Origins (Forge)** selection and View Origin screens for **Minecraft 1.20.1**, adding a responsive three-zone interface, live 3D character preview, real-time search and Impact filtering, styled power cards, and resource-pack theming.
+**Origins GUI+** (`0.1.2`, Forge `1.20.1`, Java `17`) is a purely client-side overhaul of the **Origins (Forge)** selection and View Origin screens, adding a responsive three-zone interface, live 3D character preview, real-time search and Impact filtering, styled power cards, and resource-pack theming.
 
 ## For players
 

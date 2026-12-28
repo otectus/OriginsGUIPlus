@@ -15,15 +15,15 @@ Install Origins GUI+ alongside Origins on your Minecraft client. Servers only ne
 | **Java** | Java `17` | Client & Server | Required by Minecraft `1.20.1` |
 | **Origins (Forge)** (`origins`) | `1.10+` (tested with `1.10.0.9`) | Client & Server | Requires Apoli (`2.9.0.8`), Calio (`1.11.0.5`), Additional Entity Attributes (`1.4.0.5+1.20.1`), and Caelus (`3.2.0+1.20.1`) |
 | **Origins GUI+** (`originsguiplus`) | `0.1.2` | **Client only** | Safe to omit on dedicated servers; ignored in server version checks |
-| **Pehkui** (`pehkui`) | Optional (`3.8.2+1.20.1`) | Client & Server | Enables scaled 3D preview & height badges for scale powers / Runic Races |
-| **Runic Races** (`runic_races`) | Optional (`1.7.3`) | Client & Server | Soft-compat for `< Back` header layout, racial scales, and 3D racial wings |
-| **Townstead** (`townstead`) | Optional (`0.8.1-1.20.1`) | Client & Server | Soft-compat for previewing race Roots (ears, horns, tails, wings, skin overlays, and ambient `pheno:particle` root particles on the 3D `ENTITY` preview) |
-| **MCA Reborn** (`mca`) | Optional (`7.7.1-beta.6-1.20.1`) | Client & Server | Villager-style player body appears automatically in the 3D preview |
+| **Pehkui** (`pehkui`) | Optional (tested with `3.8.2+1.20.1`) | Client & Server | Enables scaled 3D preview & height badges for scale powers / Runic Races |
+| **Runic Races** (`runic_races`) | Optional (tested with `1.7.3`) | Client & Server | Soft-compat for `< Back` header layout, racial scales, and 3D racial wings |
+| **Townstead** (`townstead`) | Optional (tested with `0.8.1-1.20.1`) | Client & Server | Soft-compat for previewing race Roots (ears, horns, tails, wings, skin overlays, and ambient `pheno:particle` root particles on the 3D `ENTITY` preview) |
+| **MCA Reborn** (`mca`) | Optional (tested with `7.7.1-beta.6-1.20.1`) | Client & Server | Villager-style player body appears automatically in the 3D preview |
 | **Apugli** (`apugli`) | Optional | Client & Server | Soft-compat for texture overlays, energy swirls, and Apugli scale powers |
 
 ## Controls and keyboard shortcuts
 
-These shortcuts work directly inside the Origin Selection screen (and layer switching/scrolling also works in the optional View Origin screen):
+Origins GUI+ registers **no custom keybinds** and **no commands**—it uses Origins' existing View Origin keybind (`O` by default) and handles the following controls directly inside the Origin Selection and View Origin screens:
 
 | Input | Condition | Action |
 |---|---|---|
@@ -35,10 +35,10 @@ These shortcuts work directly inside the Origin Selection screen (and layer swit
 | `Ctrl+F` | Anywhere on Selection screen | Focus the search box |
 | `/` | Search unfocused | Focus the search box |
 | `Esc` | Search focused or non-empty | Clear the search box and unfocus it |
-| `Esc` | Search empty & unfocused | Follows vanilla Origins close rules (mandatory selection cannot be escaped; View screen closes) |
+| `Esc` | Search empty & unfocused | Follows vanilla Origins close rules (selection screen cannot be escaped; View screen closes) |
 | **Left-click & drag** | Inside 3D preview stage | Rotate your character preview 360° horizontally |
-| **Mouse wheel** | Over Powers panel | Scroll description and power cards vertically |
-| **Mouse wheel** | Over bottom origin dock | Scroll the horizontal origin strip left / right |
+| **Mouse wheel** | Over Powers panel | Scroll description and power cards vertically (`16 px` per notch) |
+| **Mouse wheel** | Over bottom origin dock | Scroll the horizontal origin strip left / right (`2` tiles per notch; `<` / `>` arrows jump `3` tiles) |
 | **Left-click & drag** | On Powers scrollbar thumb | Jump or scrub directly through the Powers list |
 
 ## First 10 minutes

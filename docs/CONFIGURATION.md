@@ -3,13 +3,13 @@
 Origins GUI+ uses a single **client-side** configuration file. Because every feature is purely visual and local to your client, there is no common or server config file.
 
 > [!NOTE]
-> **Commands:** This mod adds no commands. Origins' own commands (such as `/origin gui`) still trigger Origins' selection screen, which Origins GUI+ upgrades automatically when enabled.
+> **Commands & Keybinds:** This mod adds **no commands** and **no custom keybinds**. Origins' own commands (such as `/origin gui`) and View Origin keybind (`O` by default) still trigger Origins' screens, which Origins GUI+ upgrades automatically when enabled.
 
 ## Config file location and reloading
 
 | File | Side | Path | When changes apply |
 |---|---|---|---|
-| **Client config** | Client only | `config/originsguiplus-client.toml` | `previewRenderMode`: immediately on next frame; `wrapAroundNavigation`: immediately on next click/keypress; screen layout & default toggle options: next time the selection or view screen opens |
+| **Client config** | Client only | `config/originsguiplus-client.toml` | `previewRenderMode`: immediately on next frame; `wrapAroundNavigation`: immediately on next click/keypress; `enableSearchAndFilters`: next screen open or window resize; screen replacement & default toggle options: next time the selection or view screen opens |
 
 > [!NOTE]
 > **`defaultconfigs/` note:** Forge's `defaultconfigs/` folder only applies to `SERVER` configs (`<world>/serverconfig/`). Because Origins GUI+ registers only a `CLIENT` config (`ModConfig.Type.CLIENT`), modpacks should place a pre-configured `originsguiplus-client.toml` directly inside the pack's `config/` folder instead.
